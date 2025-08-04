@@ -57,9 +57,21 @@ async function generateKeyboard(path = '/') {
       return [Markup.button.callback(`${icon} ${item.name} (${date})`, `id|${id}`)];
     });
 
+    function getParentPath(path) {
+      if (!path || typeof path !== 'string') return '/';
+    
+      const [prefix, ...parts] = path.split(':');
+      const pathParts = parts.join(':').split('/').filter(Boolean);
+      pathParts.pop(); // удалить текущий элемент
+    
+      const newPath = pathParts.length ? `${prefix}:/${pathParts.join('/')}` : `${prefix}:/`;
+      return newPath;
+    }
+    
+
     // Кнопка назад, если не корень
     if (path !== '/') {
-      const parentPath = path.split('/').slice(0, -1).join('/') || '/';
+       const parentPath = getParentPath(path);
       const id = crypto.randomUUID().slice(0, 12);
       cache.set(id, { path: parentPath, type: 'folder' });
 
